@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "repo": "kubernetes/kubernetes",
+    "name": "Kubernetes",
+    "tagline": "Production-Grade Container Orchestration",
+    "maturity": "Graduated",
+    "category": "Orchestration",
+    "license": "Apache-2.0",
+    "primaryLanguage": "Go",
+    "founded": 2014,
+    "graduated": 2018,
+    "latestRelease": "v1.32 (snapshot)",
+    "githubUrl": "https://github.com/kubernetes/kubernetes",
+    "websiteUrl": "https://kubernetes.io",
+    "docsUrl": "https://kubernetes.io/docs/home/",
+    "description": "Kubernetes is an open-source system for automating deployment, scaling, and management of containerized applications. Originally designed by Google and donated to the CNCF in 2015 as its inaugural project.",
+    "snapshotNote": "Approximate snapshot metrics for dashboard visualization (not live GitHub API data)."
+  },
+  "kpis": {
+    "stars": 115000,
+    "forks": 41000,
+    "watchers": 3300,
+    "contributors": 3900,
+    "releases": 400,
+    "commits": 128000,
+    "openIssues": 2100,
+    "openPRs": 850,
+    "sigs": 37,
+    "subprojects": 110
+  },
+  "languages": [
+    { "name": "Go", "percent": 92.4 },
+    { "name": "Shell", "percent": 3.8 },
+    { "name": "Python", "percent": 1.6 },
+    { "name": "Makefile / Bazel", "percent": 1.2 },
+    { "name": "Other (YAML, Protobuf)", "percent": 1.0 }
+  ],
+  "releaseSeries": [
+    { "version": "v1.26", "enhancements": 37, "alpha": 14, "beta": 12, "stable": 11 },
+    { "version": "v1.27", "enhancements": 60, "alpha": 18, "beta": 29, "stable": 13 },
+    { "version": "v1.28", "enhancements": 45, "alpha": 19, "beta": 14, "stable": 12 },
+    { "version": "v1.29", "enhancements": 49, "alpha": 18, "beta": 20, "stable": 11 },
+    { "version": "v1.30", "enhancements": 45, "alpha": 16, "beta": 12, "stable": 17 },
+    { "version": "v1.31", "enhancements": 45, "alpha": 12, "beta": 22, "stable": 11 },
+    { "version": "v1.32", "enhancements": 44, "alpha": 13, "beta": 19, "stable": 12 }
+  ],
+  "sigActivity": [
+    { "sig": "SIG Node", "share": 21 },
+    { "sig": "SIG Network", "share": 18 },
+    { "sig": "SIG API Machinery", "share": 16 },
+    { "sig": "SIG Apps", "share": 13 },
+    { "sig": "SIG Storage", "share": 12 },
+    { "sig": "SIG Scheduling", "share": 11 },
+    { "sig": "SIG Auth & Security", "share": 9 }
+  ],
+  "components": [
+    {
+      "name": "kube-apiserver",
+      "layer": "Control Plane",
+      "role": "Front-end for the Kubernetes control plane; validates and configures API objects."
+    },
+    {
+      "name": "etcd",
+      "layer": "Control Plane",
+      "role": "Consistent and highly-available key-value store for all cluster state data."
+    },
+    {
+      "name": "kube-scheduler",
+      "layer": "Control Plane",
+      "role": "Watches newly created Pods with no assigned node and selects the best node to run them on."
+    },
+    {
+      "name": "kube-controller-manager",
+      "layer": "Control Plane",
+      "role": "Runs controller loops (Node, Job, EndpointSlice, ServiceAccount) to reconcile desired state."
+    },
+    {
+      "name": "kubelet",
+      "layer": "Node",
+      "role": "Primary node agent ensuring containers described in PodSpecs are running and healthy."
+    },
+    {
+      "name": "kube-proxy",
+      "layer": "Node",
+      "role": "Maintains network rules on nodes for Service abstraction and pod-to-pod/external traffic."
+    },
+    {
+      "name": "containerd",
+      "layer": "Runtime (CRI)",
+      "role": "Industry-standard container runtime managing image pulls and container lifecycle."
+    },
+    {
+      "name": "CoreDNS",
+      "layer": "Add-on",
+      "role": "Flexible, extensible DNS server providing cluster-wide service discovery."
+    }
+  ],
+  "ecosystemNames": [
+    "Prometheus",
+    "etcd",
+    "Istio",
+    "Helm",
+    "Envoy",
+    "Cilium",
+    "Argo",
+    "containerd",
+    "CoreDNS",
+    "Rook",
+    "cert-manager",
+    "KEDA"
+  ]
+}

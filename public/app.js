@@ -1,6 +1,6 @@
 /* Frontend: hash-routed views; every number comes from the JSON API (/api/*). */
 const $ = (s) => document.querySelector(s),
-  S = { q: '', category: '', maturity: '', sort: 'stars', cmp: [] },
+  S = { q: '', category: '', maturity: '', sort: 'stars', cmp: [], dashMode: 'overall' },
   CH = {};
 const MC = { Graduated: '#2dd4bf', Incubating: '#fbbf24', Sandbox: '#a78bfa' },
   PAL = [
@@ -63,16 +63,17 @@ function mk(id, type, labels, sets, o = {}) {
             y: {
               type: o.log ? 'logarithmic' : 'linear',
               beginAtZero: !o.log,
+              stacked: !!o.stacked,
               grid: { color: '#25345a' },
             },
-            x: { grid: { display: false } },
+            x: { stacked: !!o.stacked, grid: { display: false } },
           },
       plugins: {
         legend: { display: sets.length > 1 || /doughnut/.test(type), position: 'bottom' },
         tooltip: {
           callbacks: {
             label: (c) =>
-              ` ${c.dataset.label || c.label}: ${n(c.parsed.y ?? c.parsed.x ?? c.parsed)}`,
+              ` ${c.dataset.label || c.label}: ${n(c.parsed.y ?? c.parsed.x ?? c.parsed)}${o.suffix || ''}`,
           },
         },
       },
@@ -88,7 +89,7 @@ const err = (e) =>
 function controls(meta, sort = true) {
   return `<div class="bar"><select id="fc" aria-label="Category"><option value="">All categories</option>${meta.categories.map((c) => `<option ${S.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
 <select id="fm" aria-label="Maturity"><option value="">All maturity levels</option>${meta.maturities.map((c) => `<option ${S.maturity === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
-${sort ? `<select id="fs" aria-label="Sort"><option value="stars">Sort: GitHub stars</option><option value="contributors" ${S.sort == 'contributors' ? 'selected' : ''}>Sort: contributors</option><option value="releases" ${S.sort == 'releases' ? 'selected' : ''}>Sort: releases</option></select>` : ''}
+${sort ? `<select id="fs" aria-label="Sort"><option value="stars" ${S.sort == 'stars' ? 'selected' : ''}>Sort: GitHub stars</option><option value="adoption" ${S.sort == 'adoption' ? 'selected' : ''}>Sort: adoption score</option><option value="contributors" ${S.sort == 'contributors' ? 'selected' : ''}>Sort: contributors</option><option value="releases" ${S.sort == 'releases' ? 'selected' : ''}>Sort: releases</option><option value="name" ${S.sort == 'name' ? 'selected' : ''}>Sort: name (A–Z)</option></select>` : ''}
 <button id="fr">Reset filters</button></div>`;
 }
 function bind(upd) {
@@ -114,17 +115,199 @@ function bind(upd) {
 
 const V = {
   async dashboard() {
+    const modeBar = (pills) => `<div class="dash-bar">
+      <div class="dash-select-wrap">
+        <label for="dash-mode">Dashboard View</label>
+        <select id="dash-mode" aria-label="Select dashboard view">
+          <option value="overall" ${S.dashMode === 'overall' ? 'selected' : ''}>Overall CNCF Dashboard</option>
+          <option value="kubernetes" ${S.dashMode === 'kubernetes' ? 'selected' : ''}>Kubernetes Repository (kubernetes/kubernetes)</option>
+        </select>
+      </div>
+      <div class="meta-pills">${pills}</div>
+    </div>`;
+
+    if (S.dashMode === 'kubernetes') {
+      const [kd, all] = await Promise.all([api('kubernetes'), api('projects?sort=stars')]);
+      const km = kd.meta,
+        kp = kd.kpis,
+        gradPeers = all.filter((p) => p.maturity === 'Graduated').slice(0, 6);
+      const kpis = [
+        ['GitHub stars', kp.stars],
+        ['Forks', kp.forks],
+        ['Contributors', kp.contributors],
+        ['Releases', kp.releases],
+        ['Commits', kp.commits],
+        ['Open issues', kp.openIssues],
+        ['Open PRs', kp.openPRs],
+        ['CNCF adoption score', kd.project ? kd.project.adoption : 100],
+      ];
+      $('#view').innerHTML =
+        modeBar(
+          `<span class="pill">Repo: <b>${esc(km.repo)}</b></span><span class="pill">Language: <b>${esc(km.primaryLanguage)}</b></span><span class="pill">License: <b>${esc(km.license)}</b></span><span class="pill">Latest: <b>${esc(km.latestRelease)}</b></span>`,
+        ) +
+        `<div class="box k8s-hero">
+          <div class="k8s-hero-main">
+            <div class="row">${logo({ name: 'K8s' }, 48)}<div><h2>${esc(km.name)} — ${esc(km.tagline)}</h2><span class="tag ${km.maturity}">${km.maturity}</span> <span class="pill">${esc(km.category)}</span> <span class="pill">Founded <b>${km.founded}</b></span> <span class="pill">Graduated <b>${km.graduated}</b></span></div></div>
+            <p>${esc(km.description)}</p>
+            <div class="meta-pills"><span class="pill">SIGs: <b>${kp.sigs}</b></span><span class="pill">Subprojects: <b>${kp.subprojects}+</b></span><span class="pill">Watchers: <b>${n(kp.watchers)}</b></span></div>
+          </div>
+          <div class="k8s-hero-side">
+            <div class="acts">
+              <a href="${km.githubUrl}" target="_blank" rel="noopener">GitHub Repo</a>
+              <a href="${km.websiteUrl}" target="_blank" rel="noopener">Website</a>
+              <a href="${km.docsUrl}" target="_blank" rel="noopener">Docs</a>
+            </div>
+            <span class="repo-slug">${esc(km.repo)}</span>
+          </div>
+        </div>
+        <div class="grid kpis">${kpis.map(([a, b]) => `<div class="box kpi"><div class="v">${n(b)}</div><div class="l">${a}</div></div>`).join('')}</div><br>
+        <div class="grid two">
+          ${chartBox('k1', 'Codebase language breakdown (%)')}
+          ${chartBox('k2', 'Special Interest Group (SIG) activity share (%)')}
+          ${chartBox('k3', 'Kubernetes vs rest of CNCF (GitHub stars share)')}
+          ${chartBox('k4', 'Release enhancements by version (Alpha / Beta / Stable)')}
+          ${chartBox('k5', 'Kubernetes ecosystem companions (adoption score 0–100)')}
+          ${chartBox('k6', 'Kubernetes vs top Graduated projects (stars & contributors)')}
+        </div><br>
+        <div class="box" style="overflow:auto">
+          <h2>Kubernetes Core Architecture &amp; Components</h2>
+          <table>
+            <tr><th>Component</th><th>Layer</th><th>Role in Cluster</th></tr>
+            ${kd.components.map((c) => `<tr><td><b>${esc(c.name)}</b></td><td><span class="layer-badge">${esc(c.layer)}</span></td><td>${esc(c.role)}</td></tr>`).join('')}
+          </table>
+        </div>
+        <p class="note" style="position:static;width:auto;margin-top:12px">${esc(km.snapshotNote)}</p>`;
+
+      $('#dash-mode').onchange = (e) => {
+        S.dashMode = e.target.value;
+        V.dashboard();
+      };
+
+      mk(
+        'k1',
+        'doughnut',
+        kd.languages.map((x) => x.name),
+        [
+          {
+            data: kd.languages.map((x) => x.percent),
+            backgroundColor: kd.languages.map((_, i) => PAL[i % PAL.length]),
+            borderColor: '#121c32',
+          },
+        ],
+        { suffix: '%' },
+      );
+      mk(
+        'k2',
+        'doughnut',
+        kd.sigActivity.map((x) => x.sig),
+        [
+          {
+            data: kd.sigActivity.map((x) => x.share),
+            backgroundColor: kd.sigActivity.map((_, i) => PAL[(i + 2) % PAL.length]),
+            borderColor: '#121c32',
+          },
+        ],
+        { suffix: '%' },
+      );
+      const restStars = Math.max(0, kd.cncfTotals.stars - kp.stars);
+      mk('k3', 'doughnut', ['Kubernetes', 'Other 38 CNCF Projects'], [
+        {
+          data: [kp.stars, restStars],
+          backgroundColor: [PAL[0], PAL[1]],
+          borderColor: '#121c32',
+        },
+      ]);
+      mk(
+        'k4',
+        'bar',
+        kd.releaseSeries.map((r) => r.version),
+        [
+          ds(
+            'Alpha',
+            kd.releaseSeries.map((r) => r.alpha),
+            PAL[2],
+          ),
+          ds(
+            'Beta',
+            kd.releaseSeries.map((r) => r.beta),
+            PAL[1],
+          ),
+          ds(
+            'Stable',
+            kd.releaseSeries.map((r) => r.stable),
+            PAL[0],
+          ),
+        ],
+        { stacked: true },
+      );
+      mk(
+        'k5',
+        'bar',
+        kd.ecosystem.map((p) => p.name),
+        [
+          ds(
+            'Adoption score',
+            kd.ecosystem.map((p) => p.adoption),
+            PAL[3],
+          ),
+        ],
+        { h: 1 },
+      );
+      mk(
+        'k6',
+        'bar',
+        gradPeers.map((p) => p.name),
+        [
+          ds(
+            'Stars',
+            gradPeers.map((p) => p.stars),
+            PAL[0],
+          ),
+          ds(
+            'Contributors',
+            gradPeers.map((p) => p.contributors),
+            PAL[4],
+          ),
+        ],
+        { log: 1 },
+      );
+      return;
+    }
+
     const [s, l] = await Promise.all([api('stats'), api('projects?sort=adoption')]);
+    const gradCount = s.maturity.Graduated || 0,
+      gradPct = s.projects ? Math.round((gradCount / s.projects) * 100) : 0,
+      avgAdopt = l.length ? (l.reduce((t, p) => t + p.adoption, 0) / l.length).toFixed(1) : '0.0';
     const k = [
       ['CNCF projects', s.projects],
       ['GitHub stars', s.stars],
       ['Contributors', s.contributors],
       ['Releases', s.releases],
+      ['Graduated projects', `${gradCount} (${gradPct}%)`],
+      ['Avg adoption score', avgAdopt],
     ];
     $('#view').innerHTML =
-      `<div class="grid kpis">${k.map(([a, b]) => `<div class="box kpi"><div class="v">${n(b)}</div><div class="l">${a}</div></div>`).join('')}</div><br>
- <div class="grid two">${chartBox('c1', 'Project maturity distribution')}${chartBox('c2', 'Adoption overview: top 10 by adoption score (0–100)')}${chartBox('c3', 'Community engagement: average contributors & releases per project')}${chartBox('c4', 'Development activity: releases, top 10')}</div>
- <p class="note" style="position:static;width:auto">Adoption score = 50% stars + 30% contributors + 20% releases, each normalised to the largest project. The dataset has no time series, so growth is shown as current community size and activity, not historical trend.</p>`;
+      modeBar(
+        `<span class="pill">Projects: <b>${s.projects}</b></span><span class="pill">Categories: <b>${Object.keys(s.categories).length}</b></span><span class="pill">Tip: Switch to <b>Kubernetes</b> for repo deep-dive</span>`,
+      ) +
+      `<div class="grid kpis">${k.map(([a, b]) => `<div class="box kpi"><div class="v">${typeof b === 'number' ? n(b) : b}</div><div class="l">${a}</div></div>`).join('')}</div><br>
+ <div class="grid two">
+   ${chartBox('c1', 'Project maturity distribution')}
+   ${chartBox('c2', 'Category distribution (top categories)')}
+   ${chartBox('c3', 'GitHub stars share by maturity level')}
+   ${chartBox('c4', 'Adoption overview: top 10 by adoption score (0–100)')}
+   ${chartBox('c5', 'Community engagement: average contributors & releases per project')}
+   ${chartBox('c6', 'GitHub stars: top 10 projects')}
+   ${chartBox('c7', 'Development activity: releases, top 10')}
+   ${chartBox('c8', 'Community size: contributors, top 10')}
+ </div>
+ <p class="note" style="position:static;width:auto;margin-top:12px">Adoption score = 50% stars + 30% contributors + 20% releases, each normalised to the largest project. The dataset has no time series, so growth is shown as current community size and activity, not historical trend.</p>`;
+
+    $('#dash-mode').onchange = (e) => {
+      S.dashMode = e.target.value;
+      V.dashboard();
+    };
+
     mk('c1', 'doughnut', Object.keys(s.maturity), [
       {
         data: Object.values(s.maturity),
@@ -132,9 +315,34 @@ const V = {
         borderColor: '#121c32',
       },
     ]);
-    const t = l.slice(0, 10);
+    const catEntries = Object.entries(s.categories).sort((a, b) => b[1] - a[1]);
+    const topCats = catEntries.slice(0, 7),
+      otherCatSum = catEntries.slice(7).reduce((t, [, v]) => t + v, 0);
+    if (otherCatSum) topCats.push(['Other', otherCatSum]);
     mk(
       'c2',
+      'doughnut',
+      topCats.map(([c]) => c),
+      [
+        {
+          data: topCats.map(([, v]) => v),
+          backgroundColor: topCats.map((_, i) => PAL[i % PAL.length]),
+          borderColor: '#121c32',
+        },
+      ],
+    );
+    const mats = ['Graduated', 'Incubating', 'Sandbox'],
+      starsByMat = mats.map((m) => l.filter((p) => p.maturity === m).reduce((t, p) => t + p.stars, 0));
+    mk('c3', 'doughnut', mats, [
+      {
+        data: starsByMat,
+        backgroundColor: mats.map((m) => MC[m]),
+        borderColor: '#121c32',
+      },
+    ]);
+    const t = l.slice(0, 10);
+    mk(
+      'c4',
       'bar',
       t.map((p) => p.name),
       [
@@ -146,28 +354,36 @@ const V = {
       ],
       { h: 1 },
     );
-    const g = ['Graduated', 'Incubating', 'Sandbox'].map((m) => l.filter((p) => p.maturity === m)),
+    const g = mats.map((m) => l.filter((p) => p.maturity === m)),
       av = (a, k) => (a.length ? Math.round(a.reduce((x, p) => x + p[k], 0) / a.length) : 0);
+    mk('c5', 'bar', mats, [
+      ds(
+        'Avg contributors',
+        g.map((a) => av(a, 'contributors')),
+        PAL[1],
+      ),
+      ds(
+        'Avg releases',
+        g.map((a) => av(a, 'releases')),
+        PAL[2],
+      ),
+    ]);
+    const topStars = [...l].sort((a, b) => b.stars - a.stars).slice(0, 10);
     mk(
-      'c3',
+      'c6',
       'bar',
-      ['Graduated', 'Incubating', 'Sandbox'],
+      topStars.map((p) => p.name),
       [
         ds(
-          'Avg contributors',
-          g.map((a) => av(a, 'contributors')),
-          PAL[1],
-        ),
-        ds(
-          'Avg releases',
-          g.map((a) => av(a, 'releases')),
-          PAL[2],
+          'Stars',
+          topStars.map((p) => p.stars),
+          PAL[4],
         ),
       ],
     );
     const r = [...l].sort((a, b) => b.releases - a.releases).slice(0, 10);
     mk(
-      'c4',
+      'c7',
       'bar',
       r.map((p) => p.name),
       [
@@ -177,6 +393,20 @@ const V = {
           PAL[3],
         ),
       ],
+    );
+    const topContrib = [...l].sort((a, b) => b.contributors - a.contributors).slice(0, 10);
+    mk(
+      'c8',
+      'bar',
+      topContrib.map((p) => p.name),
+      [
+        ds(
+          'Contributors',
+          topContrib.map((p) => p.contributors),
+          PAL[6],
+        ),
+      ],
+      { h: 1 },
     );
   },
 
@@ -189,17 +419,43 @@ const V = {
   async exp2() {
     try {
       const l = await api('projects?' + qs());
+      const totStars = l.reduce((t, p) => t + p.stars, 0),
+        totContrib = l.reduce((t, p) => t + p.contributors, 0),
+        avgAdopt = l.length ? (l.reduce((t, p) => t + p.adoption, 0) / l.length).toFixed(1) : '0.0',
+        langCounts = l.reduce((m, p) => ((m[p.language || 'Go'] = (m[p.language || 'Go'] || 0) + 1), m), {}),
+        topLang = Object.entries(langCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
       $('#res').innerHTML =
-        `<p>${l.length} project${l.length == 1 ? '' : 's'}</p>` +
+        `<div class="summary-strip">
+          <span><b>${l.length}</b> project${l.length == 1 ? '' : 's'}</span>
+          <span>Total stars: <b>${n(totStars)}</b></span>
+          <span>Contributors: <b>${n(totContrib)}</b></span>
+          <span>Avg adoption: <b>${avgAdopt}</b></span>
+          <span>Top language: <b>${esc(topLang)}</b></span>
+        </div>` +
         (l.length
           ? `<div class="grid cards">${l
-              .map(
-                (
-                  p,
-                ) => `<div class="card"><div class="row">${logo(p)}<div><b>${esc(p.name)}</b><br><span class="tag ${p.maturity}">${p.maturity}</span></div></div>
- <p>${esc(p.description)}</p><div style="font-size:13px;color:var(--m)">${esc(p.category)}</div><div class="nums"><span><b>${n(p.stars)}</b>stars</span><span><b>${n(p.contributors)}</b>contributors</span><span><b>${n(p.releases)}</b>releases</span></div>
- <div class="acts"><button data-d="${esc(p.name)}">Details</button><button data-c="${esc(p.name)}">${S.cmp.includes(p.name) ? 'Remove from compare' : 'Compare'}</button><a href="${p.repo}" target="_blank" rel="noopener">GitHub</a>${p.website ? `<a href="${p.website}" target="_blank" rel="noopener">Website</a>` : ''}</div></div>`,
-              )
+              .map((p) => {
+                const slug = (p.repo || '').replace('https://github.com/', ''),
+                  ratio = p.contributors ? Math.round(p.stars / p.contributors) : 0,
+                  hl = (p.highlights || []).map((h) => `<span class="chip">${esc(h)}</span>`).join('');
+                return `<div class="card">
+                  <div class="row">${logo(p)}<div><b>${esc(p.name)}</b> <span class="tag ${p.maturity}">${p.maturity}</span><div class="repo-slug">${esc(slug)}</div></div></div>
+                  <p>${esc(p.description)}</p>
+                  <div class="meta-pills">
+                    <span class="pill">${esc(p.category)}</span>
+                    ${p.language ? `<span class="pill"><b>${esc(p.language)}</b></span>` : ''}
+                    ${p.founded ? `<span class="pill">Since <b>${p.founded}</b></span>` : ''}
+                    ${p.license ? `<span class="pill">${esc(p.license)}</span>` : ''}
+                  </div>
+                  ${hl ? `<div class="chips">${hl}</div>` : ''}
+                  <div class="score-wrap">
+                    <div class="score-head"><span>Adoption score</span><b>${p.adoption} / 100</b></div>
+                    <div class="score-bar"><div class="score-fill" style="width:${Math.min(100, p.adoption)}%"></div></div>
+                  </div>
+                  <div class="nums"><span><b>${n(p.stars)}</b>stars</span><span><b>${n(p.contributors)}</b>contributors</span><span><b>${n(p.releases)}</b>releases</span><span><b>${n(ratio)}</b>stars/contrib</span></div>
+                  <div class="acts"><button data-d="${esc(p.name)}">Details</button><button data-c="${esc(p.name)}">${S.cmp.includes(p.name) ? 'Remove from compare' : 'Compare'}</button><a href="${p.repo}" target="_blank" rel="noopener">GitHub</a>${p.website ? `<a href="${p.website}" target="_blank" rel="noopener">Website</a>` : ''}</div>
+                </div>`;
+              })
               .join('')}</div>`
           : '<div class="empty">No projects match these filters. Try resetting them.</div>');
       document.querySelectorAll('[data-d]').forEach((b) => (b.onclick = () => detail(b.dataset.d)));
@@ -382,11 +638,20 @@ const badge = () => ($('#cc').textContent = S.cmp.length || '');
 async function detail(name) {
   try {
     const p = await api('projects/' + encodeURIComponent(name));
-    const m = $('#modal');
+    const m = $('#modal'),
+      slug = (p.repo || '').replace('https://github.com/', ''),
+      ratio = p.contributors ? Math.round(p.stars / p.contributors) : 0,
+      hl = (p.highlights || []).map((h) => `<span class="chip">${esc(h)}</span>`).join('');
     m.hidden = false;
-    m.innerHTML = `<div class="box" role="dialog" aria-label="${esc(p.name)}"><div class="row">${logo(p, 52)}<div><h1>${esc(p.name)}</h1><span class="tag ${p.maturity}">${p.maturity}</span> ${esc(p.category)}</div></div><p>${esc(p.description)}</p>
- <table><tr><th>GitHub stars</th><td>${n(p.stars)}</td></tr><tr><th>Contributors</th><td>${n(p.contributors)}</td></tr><tr><th>Releases</th><td>${n(p.releases)}</td></tr><tr><th>Adoption score</th><td>${p.adoption}</td></tr></table><br>
- <div class="acts"><a href="${p.repo}" target="_blank" rel="noopener">GitHub repository</a><a href="${p.website}" target="_blank" rel="noopener">Official website</a><button id="x">Close</button></div></div>`;
+    m.innerHTML = `<div class="box" role="dialog" aria-label="${esc(p.name)}"><div class="row">${logo(p, 52)}<div><h1>${esc(p.name)}</h1><span class="tag ${p.maturity}">${p.maturity}</span> <span class="pill">${esc(p.category)}</span> <span class="repo-slug">${esc(slug)}</span></div></div><p>${esc(p.description)}</p>
+ ${hl ? `<div class="chips">${hl}</div>` : ''}
+ <div class="score-wrap"><div class="score-head"><span>CNCF adoption score</span><b>${p.adoption} / 100</b></div><div class="score-bar"><div class="score-fill" style="width:${Math.min(100, p.adoption)}%"></div></div></div>
+ <table><tr><th>GitHub stars</th><td>${n(p.stars)}</td></tr><tr><th>Contributors</th><td>${n(p.contributors)}</td></tr><tr><th>Releases</th><td>${n(p.releases)}</td></tr><tr><th>Stars per contributor</th><td>${n(ratio)}</td></tr><tr><th>Primary language</th><td>${esc(p.language || '—')}</td></tr><tr><th>License</th><td>${esc(p.license || '—')}</td></tr><tr><th>Founded</th><td>${p.founded || '—'}</td></tr></table><br>
+ <div class="acts"><a href="${p.repo}" target="_blank" rel="noopener">GitHub repository</a>${p.website ? `<a href="${p.website}" target="_blank" rel="noopener">Official website</a>` : ''}<button id="mcmp">${S.cmp.includes(p.name) ? 'Remove from compare' : 'Add to compare'}</button><button id="x">Close</button></div></div>`;
+    $('#mcmp').onclick = () => {
+      toggle(p.name);
+      $('#mcmp').textContent = S.cmp.includes(p.name) ? 'Remove from compare' : 'Add to compare';
+    };
     $('#x').onclick = () => (m.hidden = true);
     $('#x').focus();
   } catch (e) {

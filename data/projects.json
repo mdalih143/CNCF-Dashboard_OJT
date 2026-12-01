@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "1.0",
+  "version": "1.1",
   "updated": "2026-11-14",
   "source": "Hand-curated approximate snapshot; NOT live GitHub data",
   "verified": false
@@ -15,6 +15,14 @@
    "releases": 400,
    "repo": "https://github.com/kubernetes/kubernetes",
    "website": "https://kubernetes.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2014,
+   "highlights": [
+    "Auto-scaling",
+    "Self-healing",
+    "Declarative API"
+   ],
    "description": "Container orchestration for automating deployment and scaling."
   },
   {
@@ -26,6 +34,14 @@
    "releases": 280,
    "repo": "https://github.com/prometheus/prometheus",
    "website": "https://prometheus.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2012,
+   "highlights": [
+    "PromQL",
+    "Time-series DB",
+    "Pull metrics"
+   ],
    "description": "Metrics monitoring and alerting toolkit."
   },
   {
@@ -37,6 +53,14 @@
    "releases": 190,
    "repo": "https://github.com/etcd-io/etcd",
    "website": "https://etcd.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2013,
+   "highlights": [
+    "Raft consensus",
+    "Cluster state",
+    "Watch API"
+   ],
    "description": "Distributed reliable key-value store."
   },
   {
@@ -48,6 +72,14 @@
    "releases": 300,
    "repo": "https://github.com/istio/istio",
    "website": "https://istio.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2017,
+   "highlights": [
+    "mTLS",
+    "Traffic splitting",
+    "Telemetry"
+   ],
    "description": "Service mesh for traffic, security and observability."
   },
   {
@@ -59,6 +91,14 @@
    "releases": 170,
    "repo": "https://github.com/helm/helm",
    "website": "https://helm.sh",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2015,
+   "highlights": [
+    "Charts",
+    "Templating",
+    "Release rollback"
+   ],
    "description": "The package manager for Kubernetes."
   },
   {
@@ -70,6 +110,14 @@
    "releases": 250,
    "repo": "https://github.com/envoyproxy/envoy",
    "website": "https://www.envoyproxy.io",
+   "language": "C++",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "L4/L7 proxy",
+    "gRPC",
+    "Dynamic xDS"
+   ],
    "description": "Cloud-native high-performance edge and service proxy."
   },
   {
@@ -81,6 +129,14 @@
    "releases": 120,
    "repo": "https://github.com/goharbor/harbor",
    "website": "https://goharbor.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2014,
+   "highlights": [
+    "OCI registry",
+    "Vulnerability scan",
+    "RBAC"
+   ],
    "description": "Trusted cloud-native container registry."
   },
   {
@@ -92,6 +148,14 @@
    "releases": 130,
    "repo": "https://github.com/jaegertracing/jaeger",
    "website": "https://www.jaegertracing.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2015,
+   "highlights": [
+    "Distributed tracing",
+    "OpenTelemetry",
+    "Root-cause"
+   ],
    "description": "Distributed tracing platform."
   },
   {
@@ -103,6 +167,14 @@
    "releases": 150,
    "repo": "https://github.com/cilium/cilium",
    "website": "https://cilium.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2015,
+   "highlights": [
+    "eBPF CNI",
+    "Network policy",
+    "Hubble UI"
+   ],
    "description": "eBPF-based networking, security and observability."
   },
   {
@@ -114,6 +186,14 @@
    "releases": 200,
    "repo": "https://github.com/vitessio/vitess",
    "website": "https://vitess.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2010,
+   "highlights": [
+    "MySQL sharding",
+    "Connection pool",
+    "Cloud-native"
+   ],
    "description": "Horizontal scaling system for MySQL."
   },
   {
@@ -125,6 +205,14 @@
    "releases": 220,
    "repo": "https://github.com/argoproj/argo-cd",
    "website": "https://argoproj.github.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2018,
+   "highlights": [
+    "GitOps",
+    "Declarative sync",
+    "Multi-cluster"
+   ],
    "description": "Declarative GitOps continuous delivery."
   },
   {
@@ -136,6 +224,14 @@
    "releases": 190,
    "repo": "https://github.com/containerd/containerd",
    "website": "https://containerd.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2015,
+   "highlights": [
+    "CRI runtime",
+    "OCI images",
+    "Lightweight"
+   ],
    "description": "Industry-standard container runtime."
   },
   {
@@ -147,6 +243,14 @@
    "releases": 120,
    "repo": "https://github.com/tikv/tikv",
    "website": "https://tikv.org",
+   "language": "Rust",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "ACID transactions",
+    "Raft KV",
+    "Horizontal scale"
+   ],
    "description": "Distributed transactional key-value database."
   },
   {
@@ -158,6 +262,14 @@
    "releases": 120,
    "repo": "https://github.com/fluent/fluentd",
    "website": "https://www.fluentd.org",
+   "language": "Ruby",
+   "license": "Apache-2.0",
+   "founded": 2011,
+   "highlights": [
+    "Log routing",
+    "500+ plugins",
+    "JSON pipeline"
+   ],
    "description": "Unified logging layer."
   },
   {
@@ -169,6 +281,14 @@
    "releases": 130,
    "repo": "https://github.com/coredns/coredns",
    "website": "https://coredns.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "Cluster DNS",
+    "Plugin chain",
+    "Service discovery"
+   ],
    "description": "Flexible DNS server and Kubernetes service discovery."
   },
   {
@@ -180,6 +300,14 @@
    "releases": 110,
    "repo": "https://github.com/rook/rook",
    "website": "https://rook.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "Ceph operator",
+    "CSI storage",
+    "Self-managing"
+   ],
    "description": "Storage orchestration for Kubernetes."
   },
   {
@@ -191,6 +319,14 @@
    "releases": 120,
    "repo": "https://github.com/cert-manager/cert-manager",
    "website": "https://cert-manager.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2017,
+   "highlights": [
+    "ACME / Let's Encrypt",
+    "Auto-renewal",
+    "TLS CRDs"
+   ],
    "description": "Automated X.509 certificate management."
   },
   {
@@ -202,6 +338,14 @@
    "releases": 300,
    "repo": "https://github.com/linkerd/linkerd2",
    "website": "https://linkerd.io",
+   "language": "Rust",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "Rust micro-proxy",
+    "Zero-config mTLS",
+    "Low latency"
+   ],
    "description": "Ultralight security-first service mesh."
   },
   {
@@ -213,6 +357,14 @@
    "releases": 140,
    "repo": "https://github.com/open-policy-agent/opa",
    "website": "https://www.openpolicyagent.org",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "Rego language",
+    "Admission control",
+    "Policy-as-code"
+   ],
    "description": "Policy-as-code engine."
   },
   {
@@ -224,6 +376,14 @@
    "releases": 130,
    "repo": "https://github.com/crossplane/crossplane",
    "website": "https://www.crossplane.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2018,
+   "highlights": [
+    "Composite CRDs",
+    "Multi-cloud",
+    "Control plane"
+   ],
    "description": "Control-plane framework for cloud infrastructure."
   },
   {
@@ -235,6 +395,14 @@
    "releases": 70,
    "repo": "https://github.com/kedacore/keda",
    "website": "https://keda.sh",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2019,
+   "highlights": [
+    "Event-driven",
+    "Scale-to-zero",
+    "60+ scalers"
+   ],
    "description": "Event-driven autoscaling for Kubernetes."
   },
   {
@@ -246,6 +414,14 @@
    "releases": 60,
    "repo": "https://github.com/falcosecurity/falco",
    "website": "https://falco.org",
+   "language": "C++",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "Syscall rules",
+    "Runtime security",
+    "eBPF probe"
+   ],
    "description": "Cloud-native runtime threat detection."
   },
   {
@@ -257,6 +433,14 @@
    "releases": 260,
    "repo": "https://github.com/fluxcd/flux2",
    "website": "https://fluxcd.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2016,
+   "highlights": [
+    "GitOps toolkit",
+    "Kustomize",
+    "Helm controller"
+   ],
    "description": "GitOps toolkit for Kubernetes."
   },
   {
@@ -268,6 +452,14 @@
    "releases": 250,
    "repo": "https://github.com/backstage/backstage",
    "website": "https://backstage.io",
+   "language": "TypeScript",
+   "license": "Apache-2.0",
+   "founded": 2020,
+   "highlights": [
+    "Developer portal",
+    "Software catalog",
+    "TechDocs"
+   ],
    "description": "Framework for building developer portals."
   },
   {
@@ -279,6 +471,14 @@
    "releases": 200,
    "repo": "https://github.com/keycloak/keycloak",
    "website": "https://www.keycloak.org",
+   "language": "Java",
+   "license": "Apache-2.0",
+   "founded": 2014,
+   "highlights": [
+    "OIDC / SAML",
+    "SSO",
+    "Identity federation"
+   ],
    "description": "Identity and access management."
   },
   {
@@ -290,6 +490,14 @@
    "releases": 120,
    "repo": "https://github.com/dapr/dapr",
    "website": "https://dapr.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2019,
+   "highlights": [
+    "Sidecar APIs",
+    "Pub/Sub",
+    "State management"
+   ],
    "description": "Portable runtime for distributed applications."
   },
   {
@@ -301,6 +509,14 @@
    "releases": 60,
    "repo": "https://github.com/kubeflow/kubeflow",
    "website": "https://www.kubeflow.org",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "founded": 2017,
+   "highlights": [
+    "ML pipelines",
+    "Training operators",
+    "Notebooks"
+   ],
    "description": "Machine learning toolkit for Kubernetes."
   },
   {
@@ -312,6 +528,14 @@
    "releases": 110,
    "repo": "https://github.com/thanos-io/thanos",
    "website": "https://thanos.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2017,
+   "highlights": [
+    "Global query",
+    "Object storage",
+    "Downsampling"
+   ],
    "description": "Highly available Prometheus with long-term storage."
   },
   {
@@ -323,6 +547,14 @@
    "releases": 80,
    "repo": "https://github.com/kubeedge/kubeedge",
    "website": "https://kubeedge.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2018,
+   "highlights": [
+    "Edge-cloud sync",
+    "Offline autonomy",
+    "IoT"
+   ],
    "description": "Edge computing platform built on Kubernetes."
   },
   {
@@ -334,6 +566,14 @@
    "releases": 140,
    "repo": "https://github.com/kyverno/kyverno",
    "website": "https://kyverno.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2019,
+   "highlights": [
+    "YAML policies",
+    "Validate & mutate",
+    "Image verify"
+   ],
    "description": "Kubernetes-native policy management."
   },
   {
@@ -345,6 +585,14 @@
    "releases": 100,
    "repo": "https://github.com/longhorn/longhorn",
    "website": "https://longhorn.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2017,
+   "highlights": [
+    "Block storage",
+    "Snapshots",
+    "Cross-AZ replica"
+   ],
    "description": "Distributed block storage for Kubernetes."
   },
   {
@@ -356,6 +604,14 @@
    "releases": 90,
    "repo": "https://github.com/knative/serving",
    "website": "https://knative.dev",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2018,
+   "highlights": [
+    "Scale-to-zero",
+    "Revision routing",
+    "Eventing"
+   ],
    "description": "Serverless workloads on Kubernetes."
   },
   {
@@ -367,6 +623,14 @@
    "releases": 60,
    "repo": "https://github.com/karmada-io/karmada",
    "website": "https://karmada.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2020,
+   "highlights": [
+    "Multi-cluster",
+    "Cross-cloud",
+    "Failover"
+   ],
    "description": "Multi-cluster Kubernetes management."
   },
   {
@@ -378,6 +642,14 @@
    "releases": 200,
    "repo": "https://github.com/kubescape/kubescape",
    "website": "https://kubescape.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2021,
+   "highlights": [
+    "NSA/CISA scan",
+    "RBAC visualizer",
+    "CVE check"
+   ],
    "description": "Kubernetes security posture scanning."
   },
   {
@@ -389,6 +661,14 @@
    "releases": 50,
    "repo": "https://github.com/opencost/opencost",
    "website": "https://www.opencost.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2022,
+   "highlights": [
+    "FinOps",
+    "Pod cost allocation",
+    "Prometheus"
+   ],
    "description": "Cloud cost monitoring for Kubernetes."
   },
   {
@@ -400,6 +680,14 @@
    "releases": 100,
    "repo": "https://github.com/headlamp-k8s/headlamp",
    "website": "https://headlamp.dev",
+   "language": "TypeScript",
+   "license": "Apache-2.0",
+   "founded": 2020,
+   "highlights": [
+    "Extensible UI",
+    "RBAC-aware",
+    "Plugins"
+   ],
    "description": "Extensible Kubernetes web UI."
   },
   {
@@ -411,6 +699,14 @@
    "releases": 80,
    "repo": "https://github.com/inspektor-gadget/inspektor-gadget",
    "website": "https://inspektor-gadget.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2019,
+   "highlights": [
+    "eBPF gadgets",
+    "Pod tracing",
+    "kubectl plugin"
+   ],
    "description": "eBPF tools for debugging Kubernetes."
   },
   {
@@ -422,6 +718,14 @@
    "releases": 50,
    "repo": "https://github.com/submariner-io/submariner",
    "website": "https://submariner.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2019,
+   "highlights": [
+    "Cross-cluster L3",
+    "Service discovery",
+    "Gateways"
+   ],
    "description": "Cross-cluster Kubernetes networking."
   },
   {
@@ -433,6 +737,14 @@
    "releases": 40,
    "repo": "https://github.com/sustainable-computing-io/kepler",
    "website": "https://sustainable-computing.io",
+   "language": "Go",
+   "license": "Apache-2.0",
+   "founded": 2022,
+   "highlights": [
+    "Power metrics",
+    "eBPF RAPL",
+    "GreenOps"
+   ],
    "description": "Energy consumption metrics for workloads."
   }
  ]
